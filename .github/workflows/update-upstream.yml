@@ -29,6 +29,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          version="$(sed -n 's/^set "ANDROID_TOOLS_VERSION=\([^"]*\)"$/\1/p' build.cmd)"
+          android_tag="$(sed -n 's/^set "GIT_BRANCH=\([^"]*\)"$/\1/p' build.cmd)"
+          if [[ -z "$version" || -z "$android_tag" ]]; then
+            echo "Could not read the upstream version and Android ref from build.cmd." >&2
+            exit 1
+          fi
+          title="update to $version ($android_tag)"
+          body="Updates android-tools to $version using $android_tag. Please review and run the Windows build before merging."
+
           if git diff --quiet -- build.cmd; then
             echo "Upstream pins are already current."
             exit 0
@@ -44,11 +53,12 @@ jobs:
 
           pr_url="$(gh pr list --state open --head "$branch" --base main --json url --jq '.[0].url')"
           if [[ -n "$pr_url" ]]; then
+            gh pr edit "$pr_url" --title "$title" --body "$body"
             printf 'Updated pull request: %s\n' "$pr_url"
           else
             gh pr create \
               --base main \
               --head "$branch" \
-              --title "Update android-tools upstream" \
-              --body "Updates the pinned android-tools version and Android source ref. Please review and run the Windows build before merging."
+              --title "$title" \
+              --body "$body"
           fi
