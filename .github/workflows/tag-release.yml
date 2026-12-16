@@ -39,6 +39,10 @@ jobs:
             exit 1
           fi
 
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gh auth setup-git
+
           git tag -a "$VERSION" -m "$VERSION"
           git push origin "refs/tags/$VERSION"
           gh workflow run release.yml --ref "$VERSION"
