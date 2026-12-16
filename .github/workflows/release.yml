@@ -1,0 +1,63 @@
+name: release
+
+on:
+  push:
+    tags:
+      - '*'
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    permissions:
+      contents: read
+
+  release:
+    needs: [build]
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: verify tag is on main
+        id: verify-main
+        run: |
+          git fetch origin main:refs/remotes/origin/main
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to fetch main."
+          }
+
+          git merge-base --is-ancestor $env:GITHUB_SHA origin/main
+          if ($LASTEXITCODE -eq 0) {
+            "on_main=true" >> $env:GITHUB_OUTPUT
+          } elseif ($LASTEXITCODE -ne 1) {
+            throw "Failed to check whether the tag is on main."
+          } else {
+            "Tag commit is not on main; skipping release." >> $env:GITHUB_STEP_SUMMARY
+          }
+
+      - name: download binaries
+        if: steps.verify-main.outputs.on_main == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: adbwinapi
+
+      - name: download sources
+        if: steps.verify-main.outputs.on_main == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: adbwinapi-sources
+
+      - name: package binaries
+        if: steps.verify-main.outputs.on_main == 'true'
+        run: Compress-Archive -Path arm64, win32, x64 -DestinationPath adbwinapi.zip
+
+      - name: create release
+        if: steps.verify-main.outputs.on_main == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: gh release create "$env:RELEASE_TAG" adbwinapi.zip adbwinapi_sources.zip --generate-notes

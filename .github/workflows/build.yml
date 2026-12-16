@@ -2,7 +2,10 @@ name: build
 
 on:
   push:
+    branches:
+      - 'main'
   pull_request:
+  workflow_call:
 
 jobs:
   build:
@@ -64,3 +67,4 @@ jobs:
             arm64
             win32
             x64
+
