@@ -4,8 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to tag (without a v prefix, ex. 37.0.1)'
-        required: true
+        description: 'Version to tag (without v); leave blank to use build.cmd'
+        required: false
         type: string
 
 permissions: {}
@@ -29,13 +29,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
         run: |
-          if [[ ! "$VERSION" =~ ^[0-9]+(\.[0-9]+){1,2}([A-Za-z0-9._-]+)?$ ]]; then
+          version="$VERSION"
+          if [[ -z "$version" ]]; then
+            version="$(sed -n 's/^set "ANDROID_TOOLS_VERSION=\([^"]*\)"$/\1/p' build.cmd)"
+            echo "Using version from build.cmd: $version"
+          fi
+
+          if [[ ! "$version" =~ ^[0-9]+(\.[0-9]+){1,2}([A-Za-z0-9._-]+)?$ ]]; then
             echo "Enter a version such as 37.0.1, without a v prefix." >&2
             exit 1
           fi
 
-          if git ls-remote --exit-code --tags origin "refs/tags/$VERSION" >/dev/null 2>&1; then
-            echo "Tag $VERSION already exists." >&2
+          if git ls-remote --exit-code --tags origin "refs/tags/$version" >/dev/null 2>&1; then
+            echo "Tag $version already exists." >&2
             exit 1
           fi
 
@@ -43,6 +49,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           gh auth setup-git
 
-          git tag -a "$VERSION" -m "$VERSION"
-          git push origin "refs/tags/$VERSION"
-          gh workflow run release.yml --ref "$VERSION"
+          git tag -a "$version" -m "$version"
+          git push origin "refs/tags/$version"
+          gh workflow run release.yml --ref "$version"

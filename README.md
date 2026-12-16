@@ -18,7 +18,7 @@ Use `bash update-upstream.sh --check` to check without editing.
 
 ### Releasing a new version
 
-Run **Tag release** from the Actions tab while targeting `main`, and enter the version without a `v` prefix. The workflow tags the current `main` commit and starts the release build. After it succeeds, it creates a draft GitHub Release containing necessary artifacts.
+Run **Tag release** from the Actions tab while targeting `main`. Enter a version without a `v` prefix, or leave the input blank to use the version pinned in `build.cmd`. The workflow tags the current `main` commit and starts the release build. After it succeeds, it creates a draft GitHub Release containing necessary artifacts.
 The build info records the upstream source revision, repository commit, and workflow run.
 
 Alternatively, after the update is merged, create and push the tag manually from an up-to-date `main`:
