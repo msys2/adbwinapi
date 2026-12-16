@@ -2,6 +2,7 @@
 
 :: newer platform-tools-"%GIT_TAG%" are not tagged in AOSP
 :: sync this with https://github.com/nmeum/android-tools project
+set "ANDROID_TOOLS_VERSION=37.0.1"
 set "GIT_BRANCH=android-17.0.0_r2"
 set "SOURCE_DIR=development"
 set "BUILD_ARCH=%~1"
@@ -26,6 +27,7 @@ set "BUILD_ARCH=x64"
 
 (
 echo Upstream repository: https://android.googlesource.com/platform/development
+echo android-tools version: %ANDROID_TOOLS_VERSION%
 echo Upstream ref: %GIT_BRANCH%
 echo Upstream commit:
 git -C "%SOURCE_DIR%" rev-parse HEAD

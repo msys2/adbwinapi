@@ -2,7 +2,19 @@
 
 This repository is to provide the shared libraries required for the [android-tools](https://packages.msys2.org/base/mingw-w64-android-tools) package in MINGW-packages.
 
-## Releases
+## Development
+
+### Checking for upstream updates
+
+Run command below to check the latest [nmeum/android-tools](https://github.com/nmeum/android-tools) release. It will update the pinned version and Android ref in `build.cmd`.
+
+```sh
+bash update-upstream.sh
+```
+
+Use `bash update-upstream.sh --check` to check without editing.
+
+### Releasing a new version
 
 Push a version tag when a maintainer decides an update is needed.
 The GitHub Actions workflow builds all supported architectures and creates a draft GitHub Release containing `adbwinapi.zip`, `adbwinapi_sources.zip`, `BUILDINFO.txt`, and `SHA256SUMS`.
