@@ -52,13 +52,34 @@ jobs:
         with:
           name: adbwinapi-sources
 
+      - name: verify binaries
+        if: steps.verify-main.outputs.on_main == 'true'
+        run: |
+          foreach ($architecture in @("arm64", "win32", "x64")) {
+            foreach ($library in @("AdbWinApi.dll", "AdbWinUsbApi.dll")) {
+              $path = Join-Path $architecture $library
+              if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+                throw "Missing expected binary: $path"
+              }
+            }
+          }
+
       - name: package binaries
         if: steps.verify-main.outputs.on_main == 'true'
         run: Compress-Archive -Path arm64, win32, x64 -DestinationPath adbwinapi.zip
+
+      - name: generate checksums
+        if: steps.verify-main.outputs.on_main == 'true'
+        run: |
+          $checksums = foreach ($asset in @("adbwinapi.zip", "adbwinapi_sources.zip")) {
+            $hash = (Get-FileHash -LiteralPath $asset -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $asset"
+          }
+          $checksums | Set-Content -Path SHA256SUMS -Encoding ascii
 
       - name: create release
         if: steps.verify-main.outputs.on_main == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
-        run: gh release create "$env:RELEASE_TAG" adbwinapi.zip adbwinapi_sources.zip --generate-notes
+        run: gh release create "$env:RELEASE_TAG" adbwinapi.zip adbwinapi_sources.zip SHA256SUMS --generate-notes
