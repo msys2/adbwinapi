@@ -68,10 +68,20 @@ jobs:
         if: steps.verify-main.outputs.on_main == 'true'
         run: Compress-Archive -Path arm64, win32, x64 -DestinationPath adbwinapi.zip
 
+      - name: generate build info
+        if: steps.verify-main.outputs.on_main == 'true'
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          WORKFLOW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          $upstreamInfo = (Get-Content -Path upstream-build-info.txt -Raw).TrimEnd()
+          $buildInfo = "Release tag: $env:RELEASE_TAG`nRepository commit: $env:GITHUB_SHA`n$upstreamInfo`nArchitectures: x64, Win32, ARM64`nWorkflow run: $env:WORKFLOW_RUN_URL"
+          Set-Content -Path BUILDINFO.txt -Value $buildInfo -Encoding ascii
+
       - name: generate checksums
         if: steps.verify-main.outputs.on_main == 'true'
         run: |
-          $checksums = foreach ($asset in @("adbwinapi.zip", "adbwinapi_sources.zip")) {
+          $checksums = foreach ($asset in @("adbwinapi.zip", "adbwinapi_sources.zip", "BUILDINFO.txt")) {
             $hash = (Get-FileHash -LiteralPath $asset -Algorithm SHA256).Hash.ToLowerInvariant()
             "$hash  $asset"
           }
@@ -82,4 +92,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
-        run: gh release create "$env:RELEASE_TAG" adbwinapi.zip adbwinapi_sources.zip SHA256SUMS --generate-notes --draft
+        run: gh release create "$env:RELEASE_TAG" adbwinapi.zip adbwinapi_sources.zip BUILDINFO.txt SHA256SUMS --generate-notes --draft

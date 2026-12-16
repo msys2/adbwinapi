@@ -39,7 +39,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: adbwinapi-sources
-          path: adbwinapi_sources.zip
+          path: |
+            adbwinapi_sources.zip
+            upstream-build-info.txt
 
   merge:
     needs: [build]
