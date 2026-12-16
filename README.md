@@ -14,6 +14,8 @@ bash update-upstream.sh
 
 Use `bash update-upstream.sh --check` to check without editing.
 
+To have GitHub open or update a pull request, run **Update upstream** from the Actions tab while targeting `main`. Pull-request checks may need to be started manually because workflows triggered with `GITHUB_TOKEN` do not normally trigger other workflows.
+
 ### Releasing a new version
 
 Push a version tag when a maintainer decides an update is needed.

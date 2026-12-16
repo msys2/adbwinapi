@@ -1,0 +1,54 @@
+name: update upstream
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: update-upstream-pr
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - name: update upstream pins
+        run: bash update-upstream.sh
+
+      - name: create or update pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- build.cmd; then
+            echo "Upstream pins are already current."
+            exit 0
+          fi
+
+          branch=automation/update-upstream
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add -- build.cmd
+          git commit -m "Update android-tools upstream"
+          git push --force origin "HEAD:refs/heads/$branch"
+
+          pr_url="$(gh pr list --state open --head "$branch" --base main --json url --jq '.[0].url')"
+          if [[ -n "$pr_url" ]]; then
+            printf 'Updated pull request: %s\n' "$pr_url"
+          else
+            gh pr create \
+              --base main \
+              --head "$branch" \
+              --title "Update android-tools upstream" \
+              --body "Updates the pinned android-tools version and Android source ref. Please review and run the Windows build before merging."
+          fi
