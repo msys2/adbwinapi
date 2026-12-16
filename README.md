@@ -6,7 +6,9 @@ This repository is to provide the shared libraries required for the [android-too
 
 ### Checking for upstream updates
 
-Run command below to check the latest [nmeum/android-tools](https://github.com/nmeum/android-tools) release. It will update the pinned version and Android ref in `build.cmd`.
+To have GitHub open or update a pull request, run **Update upstream** from the Actions tab while targeting `main`. Pull-request checks may need to be started manually because workflows triggered with `GITHUB_TOKEN` do not normally trigger other workflows.
+
+When working locally, run command below to check the latest [nmeum/android-tools](https://github.com/nmeum/android-tools) release. It will update the pinned version and Android ref in `build.cmd`.
 
 ```sh
 bash update-upstream.sh
@@ -14,17 +16,16 @@ bash update-upstream.sh
 
 Use `bash update-upstream.sh --check` to check without editing.
 
-To have GitHub open or update a pull request, run **Update upstream** from the Actions tab while targeting `main`. Pull-request checks may need to be started manually because workflows triggered with `GITHUB_TOKEN` do not normally trigger other workflows.
-
 ### Releasing a new version
 
-Push a version tag when a maintainer decides an update is needed.
-The GitHub Actions workflow builds all supported architectures and creates a draft GitHub Release containing `adbwinapi.zip`, `adbwinapi_sources.zip`, `BUILDINFO.txt`, and `SHA256SUMS`.
+Run **Tag release** from the Actions tab while targeting `main`, and enter the version without a `v` prefix. The workflow tags the current `main` commit and starts the release build. After it succeeds, it creates a draft GitHub Release containing necessary artifacts.
 The build info records the upstream source revision, repository commit, and workflow run.
 
-For example:
+Alternatively, after the update is merged, create and push the tag manually from an up-to-date `main`:
 
 ```sh
+git switch main
+git pull
 git tag -a 37.0.1 -m "37.0.1"
 git push origin 37.0.1
 ```
