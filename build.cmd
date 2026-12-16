@@ -1,7 +1,7 @@
 :: Build script for adbwinapi
 
 :: newer platform-tools-"%GIT_TAG%" are not tagged in AOSP
-:: sync this with nmeum/android-tools project
+:: sync this with https://github.com/nmeum/android-tools project
 set "GIT_BRANCH=android-17.0.0_r2"
 set "SOURCE_DIR=development"
 set "BUILD_ARCH=%~1"
