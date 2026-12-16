@@ -33,6 +33,7 @@ jobs:
         with:
           name: adbwinapi-${{ matrix.arch }}
           path: build-${{ matrix.arch }}/Release/*.dll
+          if-no-files-found: error
 
       - name: upload sources
         if: contains(matrix.arch, 'x64')
@@ -42,6 +43,7 @@ jobs:
           path: |
             adbwinapi_sources.zip
             upstream-build-info.txt
+          if-no-files-found: error
 
   merge:
     needs: [build]
@@ -74,3 +76,4 @@ jobs:
             arm64
             win32
             x64
+          if-no-files-found: error
