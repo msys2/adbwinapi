@@ -32,7 +32,7 @@ git -C "%GIT_DIR%" rev-parse HEAD
 ) > upstream-build-info.txt
 if errorlevel 1 exit /b 1
 
-copy CMakeLists.txt "%GIT_DIR%\CMakeLists.txt"
+copy /Y CMakeLists.txt "%GIT_DIR%\CMakeLists.txt"
 if errorlevel 1 exit /b 1
 
 cmake ^
