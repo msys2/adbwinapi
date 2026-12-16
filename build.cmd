@@ -12,10 +12,12 @@ git clone ^
 --branch "%GIT_BRANCH%" ^
 https://android.googlesource.com/platform/development.git ^
 "%GIT_DIR%"
+if errorlevel 1 exit /b 1
 
 git apply ^
 --directory="%GIT_DIR%" ^
 0001-adbwinusb-fix-build.patch
+if errorlevel 1 exit /b 1
 )
 
 if "%BUILD_ARCH%" == "" (
@@ -23,17 +25,21 @@ set "BUILD_ARCH=x64"
 )
 
 copy CMakeLists.txt "%GIT_DIR%\CMakeLists.txt"
+if errorlevel 1 exit /b 1
 
 cmake ^
 -G "Visual Studio 18 2026" ^
 -A "%BUILD_ARCH%" ^
 -B "build-%BUILD_ARCH%" ^
 -S "%GIT_DIR%"
+if errorlevel 1 exit /b 1
 
 cmake ^
 --build "build-%BUILD_ARCH%" ^
 --config Release
+if errorlevel 1 exit /b 1
 
 7z a ^
 -tzip "adbwinapi_sources.zip" ^
 "%GIT_DIR%\host\windows\usb"
+if errorlevel 1 exit /b 1
