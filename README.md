@@ -7,8 +7,8 @@ in MINGW-packages.
 ## Releases
 
 Push a version tag when a maintainer decides an update is needed.
-The GitHub Actions workflow builds all supported architectures
-and creates a GitHub Release containing `adbwinapi.zip` and `adbwinapi_sources.zip`.
+The GitHub Actions workflow builds all supported architectures and creates a draft GitHub Release containing `adbwinapi.zip`,
+`adbwinapi_sources.zip`, and `SHA256SUMS`.
 
 For example:
 
@@ -17,7 +17,7 @@ git tag -a 37.0.1 -m "37.0.1"
 git push origin 37.0.1
 ```
 
-The release is created automatically after the tagged build succeeds.
+After the tagged build succeeds, a maintainer should review the draft release and publish it when it is ready.
 Ordinary pushes and pull requests continue to run the build workflow without creating a release.
 
 ## License

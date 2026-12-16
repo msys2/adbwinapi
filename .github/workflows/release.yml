@@ -82,4 +82,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
-        run: gh release create "$env:RELEASE_TAG" adbwinapi.zip adbwinapi_sources.zip SHA256SUMS --generate-notes
+        run: gh release create "$env:RELEASE_TAG" adbwinapi.zip adbwinapi_sources.zip SHA256SUMS --generate-notes --draft
